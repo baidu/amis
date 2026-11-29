@@ -558,3 +558,54 @@ test('EventAction:drawer data2', async () => {
     expect(getByText('你好，我是、amis、amis')).toBeInTheDocument();
   });
 }, 7000);
+
+test('Drawer body top padding controls the sticky-safe spacer', async () => {
+  const result = render(
+    amisRender(
+      {
+        type: 'page',
+        body: {
+          type: 'button',
+          label: 'Open padded drawer',
+          onEvent: {
+            click: {
+              actions: [
+                {
+                  actionType: 'drawer',
+                  args: {
+                    drawer: {
+                      type: 'drawer',
+                      id: 'u:drawer-body-padding',
+                      title: 'Drawer',
+                      body: {type: 'tpl', tpl: 'Drawer content'},
+                      themeCss: {
+                        drawerBodyClassName: {
+                          'padding-and-margin': {
+                            paddingTop: '0px',
+                            paddingRight: '8px'
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {},
+      makeEnv({getModalContainer: () => document.body})
+    )
+  );
+
+  fireEvent.click(result.getByText('Open padded drawer'));
+  await result.findByText('Drawer content');
+
+  const styles = Array.from(
+    document.body.querySelectorAll('style'),
+    style => style.textContent
+  ).join('');
+  expect(styles).toContain('--drawer-content-paddingTop: 0px;');
+  expect(styles).toContain('padding-right: 8px;');
+});

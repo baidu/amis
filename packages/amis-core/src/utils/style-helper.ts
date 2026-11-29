@@ -231,6 +231,7 @@ export function formatStyle(
       const styles: string[] = [];
       const fn = (key: string, value: string) => {
         key = valueMap[key] || key;
+        key = item.propertyAliases?.[key] || key;
         value = resolveVariableAndFilter(value, data, '| raw') || value;
         styles.push(
           `${key.startsWith('--') ? key : kebabCase(key)}: ${
@@ -302,6 +303,7 @@ export function formatStyle(
 
 export interface CustomStyleClassName {
   key: string;
+  propertyAliases?: Record<string, string>;
   weights?: {
     default?: extra;
     hover?: extra;
