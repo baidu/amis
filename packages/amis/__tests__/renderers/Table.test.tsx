@@ -1420,3 +1420,44 @@ test('Renderer:table-column-quickEdit-saveImmediately', async () => {
     id: 1
   });
 });
+
+test('Renderer:table refreshes sticky cells when visible columns change without a count change', async () => {
+  const schema = {
+    type: 'table',
+    columnsTogglable: true,
+    columns: [
+      {name: 'first', label: 'First', fixed: 'left', visibleOn: 'showFirst'},
+      {name: 'middle', label: 'Middle', fixed: 'left'},
+      {name: 'last', label: 'Last', fixed: 'left', visibleOn: '!showFirst'},
+      {name: 'content', label: 'Content'}
+    ]
+  };
+  const items = [
+    {
+      first: 'First cell',
+      middle: 'Middle cell',
+      last: 'Last cell',
+      content: 'Content cell'
+    }
+  ];
+  const env = makeEnv({});
+  const table = (showFirst: boolean) =>
+    amisRender(schema, {data: {items, showFirst}}, env);
+  const result = render(table(true));
+
+  expect(result.getByText('First cell')).toBeInTheDocument();
+  expect(result.getByText('Middle cell').closest('td')).toHaveClass(
+    'is-sticky-last-left'
+  );
+  result.rerender(table(false));
+  await waitFor(() =>
+    expect(result.getByText('Last cell')).toBeInTheDocument()
+  );
+  expect(result.queryByText('First cell')).not.toBeInTheDocument();
+  expect(result.getByText('Middle cell').closest('td')).not.toHaveClass(
+    'is-sticky-last-left'
+  );
+  expect(result.getByText('Middle cell').closest('td')).toHaveStyle({
+    left: '0px'
+  });
+});
