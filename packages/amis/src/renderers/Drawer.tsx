@@ -646,7 +646,11 @@ export default class Drawer extends React.Component<DrawerProps> {
                     key: 'drawerTitleClassName'
                   },
                   {
-                    key: 'drawerBodyClassName'
+                    key: 'drawerBodyClassName',
+                    // The spacer implements top padding without offsetting sticky content.
+                    propertyAliases: {
+                      'padding-top': '--drawer-content-paddingTop'
+                    }
                   },
                   {
                     key: 'drawerFooterClassName'
