@@ -85,7 +85,7 @@ export function formatStyleObject(style: string | null, px2number = true) {
 /**
  * This function searches for the every react-aria SSR ids in a given HTMLElement node and replace every attribute values with a static id
  *
- * This can be usefull when you're trying to generate a snapshot of components using react-aria under the hood
+ * This can be useful when you're trying to generate a snapshot of components using react-aria under the hood
  *
  * @ex :
  * ```

@@ -685,7 +685,7 @@ regFunc('HYPGEOM.DIST', (...arg: EvalResult[]) => {
   }
 
   // If sample_s < 0 or sample_s is greater than the lesser of number_sample or population_s, HYPGEOM.DIST returns the #NUM! error value.
-  // Google and Mircrosoft has different version on this funtion
+  // Google and Mircrosoft has different version on this function
   if (number_sample < sample_s || population_s < sample_s) {
     throw FormulaError.NUM;
   }
