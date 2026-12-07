@@ -67,14 +67,11 @@ export default function Cell({
     return null;
   }
 
-  const [style, stickyClassName]: any = React.useMemo(() => {
-    const style = {...column.pristine.style};
-    const [stickyStyle, stickyClassName] = store.getStickyStyles(
-      column,
-      store.filteredColumns
-    );
-    return [Object.assign(style, stickyStyle), stickyClassName];
-  }, [store.filteredColumns.length]);
+  const [stickyStyle, stickyClassName] = store.getStickyStyles(
+    column,
+    store.filteredColumns
+  );
+  const style = {...column.pristine.style, ...stickyStyle};
 
   const onCheckboxChange = React.useCallback(
     (value: boolean, shiftKey?: boolean) => {
