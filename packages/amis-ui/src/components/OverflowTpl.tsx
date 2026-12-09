@@ -65,7 +65,7 @@ const OverflowTpl: React.FC<OverflowTplProps> = props => {
     (el?: Element) => {
       setEllipsisAvtived(
         el
-          ? el.scrollWidth > el.clientWidth || el.scrollHeight > el.scrollHeight
+          ? el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight
           : false
       );
     },
@@ -102,7 +102,7 @@ const OverflowTpl: React.FC<OverflowTplProps> = props => {
       if (
         dom?.textContent &&
         typeof dom.textContent === 'string' &&
-        (!defaultTooltip || !defaultTooltip?.content == null)
+        (!defaultTooltip || defaultTooltip?.content == null)
       ) {
         setInnerText(dom.textContent);
       }
