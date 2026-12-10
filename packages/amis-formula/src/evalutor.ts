@@ -797,7 +797,9 @@ export class Evaluator {
 
     if (bResult) {
       const c = Math.pow(10, bResult);
-      return Math.round(a * c) / c;
+      // 与 FLOOR/CEIL 一致，先消除浮点乘法产生的尾差，避免 1.005 * 100
+      // 得到 100.49999999999999 而被舍成 1
+      return Math.round(parseFloat((a * c).toFixed(10))) / c;
     }
 
     return Math.round(a);
