@@ -120,6 +120,9 @@ test('formula:math', () => {
   expect(evalFormual('ROUND(3.45)')).toBe(3.45);
 
   expect(evalFormual('ROUND(3.456789, 2)')).toBe(3.46);
+  expect(evalFormual('ROUND(1.005, 2)')).toBe(1.01);
+  expect(evalFormual('ROUND(1.255, 2)')).toBe(1.26);
+  expect(evalFormual('ROUND(0.285, 2)')).toBe(0.29);
   expect(evalFormual('CEIL(3.456789)')).toBe(3.46);
   expect(evalFormual('FLOOR(3.456789)')).toBe(3.45);
 
