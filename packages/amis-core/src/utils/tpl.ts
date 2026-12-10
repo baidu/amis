@@ -45,7 +45,7 @@ export function filter(
   return tpl;
 }
 
-export function asyncFilter(
+export async function asyncFilter(
   tpl?: any,
   data: object = {},
   ...rest: Array<any>
