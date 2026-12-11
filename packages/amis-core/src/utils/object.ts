@@ -192,7 +192,7 @@ export function deleteVariable(data: {[propName: string]: any}, key: string) {
     } else if (data[key]) {
       throw new Error(`目标路径不是纯对象，不能修改`);
     } else {
-      break;
+      return;
     }
   }
 
