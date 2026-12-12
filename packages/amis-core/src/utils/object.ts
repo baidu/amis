@@ -175,7 +175,7 @@ export function setVariable(
 export function deleteVariable(data: {[propName: string]: any}, key: string) {
   if (!data) {
     return;
-  } else if (data.hasOwnProperty(key)) {
+  } else if (Object.prototype.hasOwnProperty.call(data, key)) {
     delete data[key];
     return;
   }
@@ -196,7 +196,7 @@ export function deleteVariable(data: {[propName: string]: any}, key: string) {
     }
   }
 
-  if (data && data.hasOwnProperty && data.hasOwnProperty(last)) {
+  if (data && Object.prototype.hasOwnProperty.call(data, last)) {
     delete data[last];
   }
 }
