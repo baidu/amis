@@ -379,12 +379,15 @@ export class Input extends React.Component<RangeItemProps, any> {
    * @returns
    */
   getStepPrecision() {
-    const {step: rawStep, data} = this.props;
+    const {step: rawStep, min: rawMin, data} = this.props;
     const step = resolveNumVariable(rawStep, data, 1);
+    const min = resolveNumVariable(rawMin, data, 0);
     const stepIsDecimal = /^\d+\.\d+$/.test(step.toString());
-    return !stepIsDecimal || step < 0
-      ? 0
-      : step.toString().split('.')[1]?.length;
+    const stepPrecision =
+      !stepIsDecimal || step < 0 ? 0 : step.toString().split('.')[1]?.length;
+    // 步长从 min 开始计算，所以也要保留 min 的小数位（min 为 0.5、step 为 1 时值为 1.5）
+    const minPrecision = (String(min).split('.')[1] || '').length;
+    return Math.max(stepPrecision, minPrecision);
   }
 
   /**
@@ -398,9 +401,9 @@ export class Input extends React.Component<RangeItemProps, any> {
 
     // value为null、undefined时，取对应的min/max
     value = value ?? (type === 'min' ? min : max);
-    // 校正value为step的倍数
-    let _value = Math.round(parseFloat(value + '') / step) * step;
-    // 同步value与步长小数位数
+    // 校正value为从min开始的step的倍数
+    let _value = min + Math.round((parseFloat(value + '') - min) / step) * step;
+    // 同步value与步长、min的小数位数
     _value = parseFloat(_value.toFixed(this.getStepPrecision()));
     // 单滑块只用考虑 轨道边界 ，双滑块需要考虑 两端滑块边界
     switch (type) {
@@ -642,12 +645,15 @@ export default class RangeControl extends React.PureComponent<
    * @returns
    */
   getStepPrecision() {
-    const {step: rawStep, data} = this.props;
+    const {step: rawStep, min: rawMin, data} = this.props;
     const step = resolveNumVariable(rawStep, data, 1);
+    const min = resolveNumVariable(rawMin, data, 0);
     const stepIsDecimal = /^\d+\.\d+$/.test(step.toString());
-    return !stepIsDecimal || step < 0
-      ? 0
-      : step.toString().split('.')[1]?.length;
+    const stepPrecision =
+      !stepIsDecimal || step < 0 ? 0 : step.toString().split('.')[1]?.length;
+    // 步长从 min 开始计算，所以也要保留 min 的小数位（min 为 0.5、step 为 1 时值为 1.5）
+    const minPrecision = (String(min).split('.')[1] || '').length;
+    return Math.max(stepPrecision, minPrecision);
   }
 
   @autobind
