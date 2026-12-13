@@ -397,3 +397,108 @@ test('Renderer: range with min & max & step by variables', async () => {
 
   expect(container).toMatchSnapshot();
 });
+
+test('Renderer:range counts steps from min when clicking the track', async () => {
+  const {container} = render(
+    amisRender(
+      {
+        type: 'form',
+        body: [
+          {
+            type: 'input-range',
+            name: 'range',
+            min: 1,
+            max: 10,
+            step: 2,
+            value: 1,
+            showInput: true
+          }
+        ]
+      },
+      {},
+      makeEnv({})
+    )
+  );
+
+  const track = container.querySelector('.cxd-InputRange-track')!;
+  track.getBoundingClientRect = () =>
+    ({x: 0, y: 0, width: 90, height: 4} as DOMRect);
+  const input = container.querySelector(
+    '.cxd-InputRange-input input'
+  ) as HTMLInputElement;
+
+  const clickAt = (pageX: number) => {
+    const event = new MouseEvent('click', {bubbles: true});
+    Object.defineProperty(event, 'pageX', {value: pageX});
+    fireEvent(track, event);
+  };
+
+  // 40px is 5, 85px is 9.5; the steps are 1, 3, 5, 7, 9
+  clickAt(40);
+  await wait(100);
+  expect(input.value).toBe('5');
+
+  clickAt(85);
+  await wait(100);
+  expect(input.value).toBe('9');
+});
+
+test('Renderer:range counts steps from min for a typed value', async () => {
+  const {container} = render(
+    amisRender(
+      {
+        type: 'form',
+        body: [
+          {
+            type: 'input-range',
+            name: 'range',
+            min: 1,
+            max: 10,
+            step: 2,
+            multiple: true,
+            showInput: true
+          }
+        ]
+      },
+      {},
+      makeEnv({})
+    )
+  );
+
+  const inputs = container.querySelectorAll(
+    '.cxd-InputRange-input input'
+  ) as NodeListOf<HTMLInputElement>;
+  // the steps are 1, 3, 5...; 4 is halfway between 3 and 5 and rounds up
+  fireEvent.change(inputs[0], {target: {value: '4'}});
+  fireEvent.blur(inputs[0]);
+  await wait(200);
+
+  expect(inputs[0].value).toBe('5');
+});
+
+test('Renderer:range shows a step dot for each step with a decimal step', async () => {
+  const {container} = render(
+    amisRender(
+      {
+        type: 'form',
+        body: [
+          {
+            type: 'input-range',
+            name: 'range',
+            min: 0,
+            max: 0.7,
+            step: 0.1,
+            showSteps: true
+          }
+        ]
+      },
+      {},
+      makeEnv({})
+    )
+  );
+
+  const dots = container.querySelectorAll('.cxd-InputRange-track-dot');
+  // 7 steps, so 6 dots between the ends
+  expect(dots.length).toBe(6);
+  expect(dots[0].getAttribute('style')).toContain('left: 14.28');
+});

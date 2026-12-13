@@ -17,7 +17,6 @@ import type {ThemeProps} from 'amis-core';
 import {themeable} from 'amis-core';
 import {autobind, camel} from 'amis-core';
 import {stripNumber} from 'amis-core';
-import {safeAdd, safeSub} from 'amis-core';
 import {findDomCompat as findDOMNode} from 'amis-core';
 import {Icon} from './icons';
 
@@ -381,32 +380,10 @@ export class Range extends React.Component<RangeItemProps, any> {
    * @returns step为单位的value
    */
   getStepValue(value: number, step: number) {
-    const surplus = value % step;
-    let curValue = 0;
-    const closeNum = value - surplus;
-    // 余数 >= 步长一半 -> 向上取，value为正值的时候，使用 safeAdd，否则使用 safeSub
-    // 余数 <  步长一半 -> 向下取，使用 closeNum
-    if (Math.abs(surplus) >= step / 2) {
-      curValue = value >= 0 ? safeAdd(closeNum, step) : safeSub(closeNum, step);
-    } else {
-      curValue = closeNum;
-    }
-    /*
-    let result = 0;
-    let closeNum = Math.floor(value - surplus);
-    // 余数 >= 步长一半 -> 向上取
-    // 余数 <  步长一半 -> 向下取
-    const _value = Math.abs(surplus) >= step / 2 ? value : safeSub(value, step);
-    while (result <= _value) {
-      if (step < 1 || result === 0 || result === closeNum) {
-        result = safeAdd(result, step);
-      } else {
-        result = closeNum;
-      }
-    }
-    return result;
-    */
-    return curValue;
+    const {min, max} = this.props;
+    // 步长从 min 开始计算，与步长分隔点一致（min 为 1、step 为 2 时可选值为 1, 3, 5...）
+    const steps = Math.round((value - min) / step);
+    return Math.min(stripNumber(min + steps * step), max);
   }
 
   /**
@@ -444,7 +421,9 @@ export class Range extends React.Component<RangeItemProps, any> {
     // 总区间
     const section = max - min;
     // 总区间被平均分为多少块
-    const steps = parts > 1 ? parts : Math.floor(section / step);
+    // stripNumber 避免浮点误差少算一块（0.7 / 0.1 = 6.999999999999999）
+    const steps =
+      parts > 1 ? parts : Math.floor(stripNumber(section / step, 10));
     // 平均分 每块的长度
     const partLength = section / steps;
     // parts为数组时，以0为起点(传入的值 - min)
