@@ -126,7 +126,8 @@ export default class TagControl extends React.PureComponent<
     multiple: true,
     placeholder: 'Tag.placeholder',
     optionsTip: 'Tag.tip',
-    separator: '-'
+    separator: '-',
+    creatable: true
   };
 
   constructor(props: TagProps) {

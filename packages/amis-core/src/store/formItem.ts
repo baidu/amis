@@ -77,6 +77,7 @@ export const FormItemStore = StoreNode.named('FormItemStore')
     type: '',
     label: '',
     unique: false,
+    creatable: false,
     loading: false,
     required: false,
     /** Schema默认值是否为表达式格式 */
@@ -348,6 +349,7 @@ export const FormItemStore = StoreNode.named('FormItemStore')
       extraName,
       required,
       unique,
+      creatable,
       value,
       isValueSchemaExp,
       rules,
@@ -375,6 +377,7 @@ export const FormItemStore = StoreNode.named('FormItemStore')
       extraName?: string;
       required?: boolean;
       unique?: boolean;
+      creatable?: boolean;
       value?: any;
       isValueSchemaExp?: boolean;
       rules?: string | {[propName: string]: any};
@@ -417,6 +420,7 @@ export const FormItemStore = StoreNode.named('FormItemStore')
       typeof messages !== 'undefined' && (self.messages = messages);
       typeof required !== 'undefined' && (self.required = !!required);
       typeof unique !== 'undefined' && (self.unique = !!unique);
+      typeof creatable !== 'undefined' && (self.creatable = !!creatable);
       typeof multiple !== 'undefined' && (self.multiple = !!multiple);
       typeof selectFirst !== 'undefined' && (self.selectFirst = !!selectFirst);
       typeof autoFill !== 'undefined' && (self.autoFill = autoFill);

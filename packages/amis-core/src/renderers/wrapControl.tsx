@@ -41,6 +41,7 @@ import {
   tokenize,
   injectObjectChain
 } from '../utils';
+import {isEffectiveApi} from '../utils/api';
 
 export interface ControlOutterProps extends RendererProps {
   formStore?: IFormStore;
@@ -59,6 +60,7 @@ export interface ControlOutterProps extends RendererProps {
   valueField?: string;
   labelField?: string;
   unique?: boolean;
+  creatable?: boolean;
   selectFirst?: boolean;
   autoFill?: any;
   clearValueOnHidden?: boolean;
@@ -149,6 +151,8 @@ export function wrapControl<
                 validations,
                 validationErrors,
                 unique,
+                creatable,
+                addApi,
                 value,
                 extraName,
                 multiple,
@@ -222,6 +226,7 @@ export function wrapControl<
               type,
               required: props.required || required,
               unique,
+              creatable: this.resolveCreatable(creatable, addApi),
               value,
               isValueSchemaExp:
                 valueIsExp && value.replace(/\s/g, '') !== `\${${name}}`,
@@ -372,6 +377,8 @@ export function wrapControl<
                 'defaultValue',
                 'required',
                 'unique',
+                'creatable',
+                'addApi',
                 'multiple',
                 'delimiter',
                 'valueField',
@@ -393,6 +400,15 @@ export function wrapControl<
               changes => {
                 model.config({
                   ...changes,
+                  ...(changes.hasOwnProperty('creatable') ||
+                  changes.hasOwnProperty('addApi')
+                    ? {
+                        creatable: this.resolveCreatable(
+                          props.$schema.creatable,
+                          props.$schema.addApi
+                        )
+                      }
+                    : null),
 
                   // todo 优化后面两个
                   isValueSchemaExp:
@@ -701,6 +717,18 @@ export function wrapControl<
 
           flushChange() {
             this.lazyEmitChange.flush();
+          }
+
+          resolveCreatable(creatable?: boolean, addApi?: Api) {
+            const mergedCreatable =
+              creatable ??
+              (ComposedComponent.defaultProps as Record<string, any>)
+                ?.creatable;
+            return Boolean(
+              mergedCreatable !== false && isEffectiveApi(addApi)
+                ? true
+                : mergedCreatable
+            );
           }
 
           handleChange(

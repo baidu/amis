@@ -62,6 +62,11 @@ export const ComboStore = iRendererStore
               return;
             }
 
+            // 支持创建/自定义输入值的控件（如 creatable 的 select、input-text 等）不受选项数量限制
+            if (item.items.some(formItem => formItem?.creatable)) {
+              return;
+            }
+
             let total = countTree(
               item.items[0].options,
               item => typeof item.value !== 'undefined'

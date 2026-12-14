@@ -55,4 +55,73 @@ describe('constructor', () => {
     renderComponent(WrappedComponent, {$schema: {}});
     expect(screen.queryByText('FormItemStore')).not.toBeInTheDocument();
   });
+
+  it('根据 defaultProps、$schema.creatable 和 $schema.addApi 同步 FormItemStore.creatable', () => {
+    let formItem: FormItemProps['formItem'];
+    const OriginComponent = (props: FormItemProps) => {
+      formItem = props.formItem;
+      return <div>{String(props.formItem?.creatable)}</div>;
+    };
+    OriginComponent.defaultProps = {
+      creatable: true
+    };
+    const WrappedComponent = wrapControl({}, OriginComponent as any);
+    const store = RendererStore.create({});
+
+    const {rerender} = render(
+      <RootStoreContext.Provider value={store}>
+        <WrappedComponent rootStore={{}} $schema={{name: 'k'}} />
+      </RootStoreContext.Provider>
+    );
+    expect(formItem?.creatable).toBe(true);
+
+    // 显式关闭 creatable 应覆盖 defaultProps
+    rerender(
+      <RootStoreContext.Provider value={store}>
+        <WrappedComponent
+          rootStore={{}}
+          $schema={{name: 'k', creatable: false}}
+        />
+      </RootStoreContext.Provider>
+    );
+    expect(formItem?.creatable).toBe(false);
+
+    // 移除 creatable: false 后恢复 defaultProps.creatable
+    rerender(
+      <RootStoreContext.Provider value={store}>
+        <WrappedComponent rootStore={{}} $schema={{name: 'k'}} />
+      </RootStoreContext.Provider>
+    );
+    expect(formItem?.creatable).toBe(true);
+  });
+
+  it('无默认 creatable 时根据 addApi 与 creatable=false 决定 FormItemStore.creatable', () => {
+    let formItem: FormItemProps['formItem'];
+    const OriginComponent = (props: FormItemProps) => {
+      formItem = props.formItem;
+      return <div>{String(props.formItem?.creatable)}</div>;
+    };
+    const WrappedComponent = wrapControl({}, OriginComponent as any);
+    const store = RendererStore.create({});
+
+    const {rerender} = render(
+      <RootStoreContext.Provider value={store}>
+        <WrappedComponent
+          rootStore={{}}
+          $schema={{name: 'k', addApi: '/api/add'}}
+        />
+      </RootStoreContext.Provider>
+    );
+    expect(formItem?.creatable).toBe(true);
+
+    rerender(
+      <RootStoreContext.Provider value={store}>
+        <WrappedComponent
+          rootStore={{}}
+          $schema={{name: 'k', creatable: false, addApi: '/api/add'}}
+        />
+      </RootStoreContext.Provider>
+    );
+    expect(formItem?.creatable).toBe(false);
+  });
 });
