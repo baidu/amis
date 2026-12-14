@@ -1155,6 +1155,35 @@ test('Renderer:input-table pagination data issue', async () => {
   expect(c).toHaveValue('');
 });
 
+// https://github.com/baidu/amis/issues/21424
+test('Renderer:input-table preserves the first page when a static number is rounded on the next page', async () => {
+  render(
+    amisRender(
+      {
+        type: 'form',
+        data: {table: [{ioWeight: 10}, {ioWeight: 20.7}]},
+        body: [
+          {
+            type: 'input-table',
+            name: 'table',
+            static: true,
+            perPage: 1,
+            columns: [{type: 'input-number', name: 'ioWeight', precision: 0}]
+          }
+        ]
+      },
+      {},
+      makeEnv({})
+    )
+  );
+
+  expect(await screen.findByRole('cell', {name: '10'})).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', {name: '2'}));
+  expect(await screen.findByRole('cell', {name: '21'})).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', {name: '1'}));
+  expect(await screen.findByRole('cell', {name: '10'})).toBeInTheDocument();
+});
+
 // 对应 github issue: https://github.com/baidu/amis/issues/9537
 test('Renderer:input-table cancel new item from addAction', async () => {
   const onSubmit = jest.fn();
