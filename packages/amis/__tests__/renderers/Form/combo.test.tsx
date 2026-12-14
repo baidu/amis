@@ -272,6 +272,9 @@ test('Renderer:combo with minLength & maxLength', async () => {
   replaceReactAriaIds(container);
   expect(container).toMatchSnapshot('minLength error');
 
+  // 等待 FormStore 的 250ms syncOptions debounce 完成，确保非可新增场景已完成计数
+  await wait(300);
+
   const addBtn = container.querySelector('button.cxd-Combo-addBtn')!;
   expect(addBtn).toBeInTheDocument();
 
@@ -1012,4 +1015,255 @@ test('Renderer:combo 内部表单项与 combo 同名', async () => {
   fireEvent.change(input, {target: {value: '123'}});
   await wait(400);
   expect(input.value).toBe('123');
+});
+
+// 11. input-kv 指定带 options 的 input-text keySchema 时支持自定义 key 且不受选项数量限制 (#7441)
+test('Renderer:input-kv with input-text keySchema options allows custom keys beyond option count', async () => {
+  const {container, submitBtn, onSubmit} = await setup([
+    {
+      type: 'input-kv',
+      name: 'kv',
+      keySchema: {
+        type: 'input-text',
+        options: ['k1', 'k2']
+      },
+      value: {
+        k1: 'v1',
+        k2: 'v2'
+      }
+    }
+  ]);
+
+  // 等待 FormStore 的 250ms syncOptions debounce 完成，确保非可新增场景已完成计数
+  await wait(300);
+
+  const addBtn = container.querySelector('button.cxd-Combo-addBtn')!;
+  expect(addBtn).toBeInTheDocument();
+
+  fireEvent.click(addBtn);
+  await wait(200);
+
+  const keyInputs = container.querySelectorAll(
+    'input[name="key"]'
+  ) as NodeListOf<HTMLInputElement>;
+  const valInputs = container.querySelectorAll(
+    'input[name="value"]'
+  ) as NodeListOf<HTMLInputElement>;
+  expect(keyInputs.length).toBe(3);
+
+  // 重复 key 校验仍然生效
+  fireEvent.change(keyInputs[2], {target: {value: 'k1'}});
+  await wait(300);
+  fireEvent.click(submitBtn);
+  await wait(300);
+  expect(onSubmit).not.toHaveBeenCalled();
+
+  fireEvent.change(keyInputs[2], {target: {value: 'customKey'}});
+  fireEvent.change(valInputs[2], {target: {value: 'v3'}});
+  await wait(300);
+
+  // 仍可继续新增
+  expect(
+    container.querySelector('button.cxd-Combo-addBtn')
+  ).toBeInTheDocument();
+
+  fireEvent.click(submitBtn);
+  await wait(300);
+  expect(onSubmit).toHaveBeenCalled();
+  expect(onSubmit.mock.calls[0][0]).toMatchObject({
+    kv: {
+      k1: 'v1',
+      k2: 'v2',
+      customKey: 'v3'
+    }
+  });
+});
+
+// 12. combo/input-kv 中 unique 控件的 creatable / addApi / maxLength 组合行为 (#7441)
+test('Renderer:combo unique addable respects creatable, addApi, creatable=false and maxLength', async () => {
+  const {container} = await setup([
+    {
+      type: 'input-kv',
+      name: 'kvSelectCreatable',
+      className: 'kv-select-creatable',
+      keySchema: {
+        type: 'select',
+        creatable: true,
+        options: ['a', 'b']
+      },
+      value: {a: '1', b: '2'}
+    },
+    {
+      type: 'combo',
+      name: 'comboSelectAddApi',
+      className: 'combo-select-addapi',
+      multiple: true,
+      items: [
+        {
+          type: 'select',
+          name: 'k',
+          unique: true,
+          addApi: '/api/add-option',
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    },
+    {
+      type: 'combo',
+      name: 'comboSelectNoCreate',
+      className: 'combo-select-nocreate',
+      multiple: true,
+      items: [
+        {
+          type: 'select',
+          name: 'k',
+          unique: true,
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    },
+    {
+      type: 'combo',
+      name: 'comboSelectCreatableFalseWithAddApi',
+      className: 'combo-select-creatable-false-addapi',
+      multiple: true,
+      items: [
+        {
+          type: 'select',
+          name: 'k',
+          unique: true,
+          creatable: false,
+          addApi: '/api/add-option',
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    },
+    {
+      type: 'input-kv',
+      name: 'kvTextCreatableFalse',
+      className: 'kv-text-creatable-false',
+      keySchema: {
+        type: 'input-text',
+        creatable: false,
+        options: ['a', 'b']
+      },
+      value: {a: '1', b: '2'}
+    },
+    {
+      type: 'combo',
+      name: 'comboTag',
+      className: 'combo-tag',
+      multiple: true,
+      items: [
+        {
+          type: 'input-tag',
+          name: 'k',
+          unique: true,
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    },
+    {
+      type: 'combo',
+      name: 'comboMaxLength',
+      className: 'combo-maxlength',
+      multiple: true,
+      maxLength: 2,
+      items: [
+        {
+          type: 'select',
+          name: 'k',
+          unique: true,
+          creatable: true,
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    }
+  ]);
+
+  // 等待 FormStore 的 250ms syncOptions debounce 完成
+  await wait(300);
+
+  await waitFor(() => {
+    expect(
+      container.querySelector('.combo-select-nocreate button.cxd-Combo-addBtn')
+    ).not.toBeInTheDocument();
+  });
+
+  expect(
+    container.querySelector('.kv-select-creatable button.cxd-Combo-addBtn')
+  ).toBeInTheDocument();
+  expect(
+    container.querySelector('.combo-select-addapi button.cxd-Combo-addBtn')
+  ).toBeInTheDocument();
+  expect(
+    container.querySelector(
+      '.combo-select-creatable-false-addapi button.cxd-Combo-addBtn'
+    )
+  ).not.toBeInTheDocument();
+  expect(
+    container.querySelector('.kv-text-creatable-false button.cxd-Combo-addBtn')
+  ).not.toBeInTheDocument();
+  expect(
+    container.querySelector('.combo-tag button.cxd-Combo-addBtn')
+  ).toBeInTheDocument();
+  expect(
+    container.querySelector('.combo-maxlength button.cxd-Combo-addBtn')
+  ).not.toBeInTheDocument();
+});
+
+// 13. tabsMode 下 unique + creatable 保持新增 tab 按钮可见 (#7441)
+test('Renderer:combo tabsMode unique addable respects creatable', async () => {
+  const {container} = await setup([
+    {
+      type: 'combo',
+      name: 'tabsCreatable',
+      className: 'tabs-creatable',
+      multiple: true,
+      tabsMode: true,
+      items: [
+        {
+          type: 'select',
+          name: 'k',
+          unique: true,
+          creatable: true,
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    },
+    {
+      type: 'combo',
+      name: 'tabsNonCreatable',
+      className: 'tabs-non-creatable',
+      multiple: true,
+      tabsMode: true,
+      items: [
+        {
+          type: 'select',
+          name: 'k',
+          unique: true,
+          options: ['a', 'b']
+        }
+      ],
+      value: [{k: 'a'}, {k: 'b'}]
+    }
+  ]);
+
+  await wait(300);
+
+  await waitFor(() => {
+    expect(
+      container.querySelector('.tabs-non-creatable .cxd-ComboTabs-addLink')
+    ).not.toBeInTheDocument();
+  });
+
+  expect(
+    container.querySelector('.tabs-creatable .cxd-ComboTabs-addLink')
+  ).toBeInTheDocument();
 });

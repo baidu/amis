@@ -217,7 +217,8 @@ export default class TextControl extends React.PureComponent<
     placeholder: '',
     allowInputText: true,
     trimContents: true,
-    nativeAutoComplete: 'off'
+    nativeAutoComplete: 'off',
+    creatable: true
   };
 
   componentDidMount() {
