@@ -67,6 +67,35 @@ icon:
 }
 ```
 
+## 树形选项的初始展开状态
+
+当 `selectMode` 为 `"tree"` 时，弹窗左侧的选项树默认全部展开。将 `initiallyOpen` 设为 `false`，可以让节点初始收起。
+
+点击下方的选择框，展开“研发部”下的“前端组”才能看到“小明”。`initiallyOpen` 只控制初始状态。在实时预览中，将它改为 `true` 后重新打开弹窗，就能直接看到“小明”。
+
+```schema: scope="form-item"
+{
+  "type": "transfer-picker",
+  "name": "members",
+  "label": "成员",
+  "selectMode": "tree",
+  "initiallyOpen": false,
+  "options": [
+    {
+      "label": "研发部",
+      "children": [
+        {
+          "label": "前端组",
+          "children": [
+            {"label": "小明", "value": "xiaoming"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## 自定义选项展示
 
 ```schema: scope="body"
@@ -118,12 +147,13 @@ icon:
 
 ## 属性表
 
-下面属性为`transfer-picker`独占属性，更多属性用法，参考[穿梭器（Transfer）](./transfer)
+更多属性请参考[穿梭器（Transfer）](./transfer)。
 
-| 属性名     | 类型                             | 默认值 | 说明                                                           |
-| ---------- | -------------------------------- | ------ | -------------------------------------------------------------- |
-| borderMode | `'full'` \| `'half'` \| `'none'` |        | 边框模式，`'full'`为全边框，`'half'`为半边框，`'none'`为没边框 |
-| pickerSize | string                           |        | 弹窗大小，支持: xs、sm、md、lg、xl、full                       |
+| 属性名        | 类型                             | 默认值 | 说明                                                           |
+| ------------- | -------------------------------- | ------ | -------------------------------------------------------------- |
+| borderMode    | `'full'` \| `'half'` \| `'none'` |        | 边框模式，`'full'`为全边框，`'half'`为半边框，`'none'`为没边框 |
+| pickerSize    | string                           |        | 弹窗大小，支持: xs、sm、md、lg、xl、full                       |
+| initiallyOpen | `boolean`                        | `true` | 是否默认展开左侧选项树，仅在 `selectMode` 为 `"tree"` 时生效   |
 
 ## 事件表
 
