@@ -23,11 +23,16 @@ export const prettyBytes = (num: number, step = 1000) => {
     return (neg ? '-' : '') + num + ' B';
   }
 
-  const exponent = Math.min(
+  let exponent = Math.min(
     Math.floor(Math.log(num) / Math.log(step)),
     UNITS.length - 1
   );
-  const numStr = Number((num / Math.pow(step, exponent)).toPrecision(3));
+  let numStr = Number((num / Math.pow(step, exponent)).toPrecision(3));
+  // 四舍五入后达到进位门槛时升级单位，避免出现 1000 KB 这种结果
+  if (numStr >= step && exponent < UNITS.length - 1) {
+    exponent += 1;
+    numStr = Number((num / Math.pow(step, exponent)).toPrecision(3));
+  }
   const unit = UNITS[exponent];
 
   return (neg ? '-' : '') + numStr + ' ' + unit;
