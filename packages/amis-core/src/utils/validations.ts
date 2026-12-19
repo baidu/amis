@@ -176,7 +176,7 @@ export const validations: {
     return validations.matchRegexp(
       values,
       value,
-      /^(?:[-+]?(?:\d+))?(?:\.\d*)?(?:[eE][\+\-]?(?:\d+))?$/
+      /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][\+\-]?\d+)?$/
     );
   },
   isWords: function (values, value) {
