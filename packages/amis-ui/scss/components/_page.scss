@@ -73,7 +73,7 @@
 
   &-asideResizor {
     position: absolute;
-    right: px2rem(-6px);
+    right: 0;
     top: 50%;
     cursor: ew-resize;
     writing-mode: vertical-lr;
@@ -178,7 +178,7 @@
       border-right: unset;
 
       > .#{$ns}Page-asideResizor {
-        left: px2rem(-6px);
+        left: 0;
         right: unset;
       }
     }
