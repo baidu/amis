@@ -21,8 +21,11 @@ export function isId18(id: string) {
   if (!info) {
     return false;
   }
-  const {province, city, country, birthday} = info;
-  if (!verifyRegion(province, city, country) || !verifyBirthday(birthday)) {
+  const {province, city, country, birthday, year, month, day} = info;
+  if (
+    !verifyRegion(province, city, country) ||
+    !verifyBirthday(birthday, year, month, day)
+  ) {
     return false;
   }
   return verifyCheckCode(id);
@@ -35,8 +38,11 @@ export function isId15(id: string) {
   if (!info) {
     return false;
   }
-  const {province, city, country, birthday} = info;
-  return verifyRegion(province, city, country) && verifyBirthday(birthday);
+  const {province, city, country, birthday, year, month, day} = info;
+  return (
+    verifyRegion(province, city, country) &&
+    verifyBirthday(birthday, year, month, day)
+  );
 }
 export function isId(id: string) {
   return isId18(id) || isId15(id);
@@ -143,10 +149,21 @@ function verifyRegion(province: string, city: string, country: string) {
   return true;
 }
 
-function verifyBirthday(birthday: any) {
+function verifyBirthday(birthday: any, year: string, month: string, day: string) {
   const min = moment(new Date('1850-01-01')); // 还有1850年前的人活着吗？
   const max = moment().endOf('day'); // 最大值是今天
-  return !isNaN(+birthday) && moment(birthday).isBetween(min, max);
+  if (isNaN(+birthday) || !moment(birthday).isBetween(min, max)) {
+    return false;
+  }
+  // new Date 会把 2 月 30 日、13 月这类不存在的日期自动进位到下个月，
+  // 需要把解析结果和身份证里的年月日逐项对上，15 位身份证年份只有后两位
+  const expectedYear =
+    year.length === 2 ? birthday.getFullYear() % 100 : birthday.getFullYear();
+  return (
+    expectedYear === +year &&
+    birthday.getMonth() + 1 === +month &&
+    birthday.getDate() === +day
+  );
 }
 
 /**
