@@ -157,7 +157,7 @@ export class AsyncEvaluator extends (Evaluator as any) {
 
   async shift(ast: {op: '<<' | '>>' | '>>>'; left: any; right: any}) {
     const left = await this.evalute(ast.left);
-    const right = await this.formatNumber(this.evalute(ast.right), true);
+    const right = this.formatNumber(await this.evalute(ast.right), true);
 
     if (ast.op === '<<') {
       return left << right;
