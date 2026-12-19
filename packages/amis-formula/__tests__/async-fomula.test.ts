@@ -406,3 +406,9 @@ test('formula:customFunction', async () => {
     }
   });
 });
+test('shift rounds the right operand like the sync evaluator', async () => {
+  expect(await evalFormual('1 >> 0.75')).toBe(0);
+  expect(
+    await evalFormual('(((3 << 9) | (1 % 3)) >> ((3 / 4) % (19 / 7)))')
+  ).toBe(768);
+});
