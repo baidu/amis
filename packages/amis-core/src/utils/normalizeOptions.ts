@@ -30,7 +30,7 @@ export function normalizeOptions(
         [valueField]: item
       };
 
-      share.values.push(option.value);
+      share.values.push(option[valueField]);
       share.options.push(option);
 
       return option;
@@ -104,7 +104,7 @@ export function normalizeOptions(
         [valueField]: key
       };
 
-      share.values.push(option.value);
+      share.values.push(option[valueField]);
       share.options.push(option);
 
       return option;
