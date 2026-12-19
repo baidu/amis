@@ -29,15 +29,20 @@ export function arraySlice(array: any[], slice: string) {
   for (const part of parts) {
     // 普通的场景
     if (part.indexOf(':') === -1) {
-      const index = parseInt(part, 10);
-      if (!isNaN(index) && index < arrayLength) {
+      let index = parseInt(part, 10);
+      if (!isNaN(index) && index < 0) {
+        index = arrayLength + index;
+      }
+      if (!isNaN(index) && index >= 0 && index < arrayLength) {
         ret.push(array[index]);
       }
     } else {
       const [start, end] = part.split(':');
       let startIndex = parseInt(start || '0', 10);
-      if (isNaN(startIndex) || startIndex < 0) {
+      if (isNaN(startIndex)) {
         startIndex = 0;
+      } else if (startIndex < 0) {
+        startIndex = Math.max(arrayLength + startIndex, 0);
       }
       // 大于就没意义了
       if (startIndex >= arrayLength) {
