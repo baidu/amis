@@ -2204,8 +2204,8 @@ export function parsePrimitiveQueryString(
 
   const query = JSONValueMap(rawQuery, value => {
     if (
-      (options?.primitiveTypes?.includes('boolean') && value === 'true') ||
-      value === 'false'
+      options?.primitiveTypes?.includes('boolean') &&
+      (value === 'true' || value === 'false')
     ) {
       /** 解析布尔类型 */
       return value === 'true';
