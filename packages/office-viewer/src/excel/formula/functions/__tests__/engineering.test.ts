@@ -221,7 +221,17 @@ test('COMPLEX', () => {
 
 test('CONVERT', () => {
   runTest({
-    'CONVERT(1, "lbm", "kg")': 0.45359237
+    'CONVERT(1, "lbm", "kg")': 0.45359237,
+    'CONVERT(1, "J", "EeV")': 6.241509648,
+    'CONVERT(1, "T", "ga")': 10000,
+    'CONVERT(1, "in", "pica")': 6,
+    'CONVERT(1, "in", "Pica")': 72,
+    'CONVERT(1, "in^2", "Pica^2")': 5184,
+    'CONVERT(1, "in^3", "Pica^3")': 373248,
+    'CONVERT(1, "ly^3", "m^3") / 10^47': 8.467866646,
+    'CONVERT(1, "ua", "Gm")': 149.59787,
+    'CONVERT(1, "Wb", "Mx")': 100000000,
+    'CONVERT(1, "ph", "lx")': 10000
   });
 });
 
