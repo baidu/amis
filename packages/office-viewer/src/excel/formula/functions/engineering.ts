@@ -354,7 +354,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       'length',
       false,
       false,
-      1.49597870691667e-11
+      1.49597870691667e11
     ],
     ['bar', 'bar', null, 'pressure', false, false, 100000],
     ['barn', 'b', null, 'area', false, false, 1e-28],
@@ -375,7 +375,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       'volume',
       false,
       true,
-      8.46786664623715e-47
+      8.46786664623715e47
     ],
     ['cubic metre', 'm3', ['m^3'], 'volume', true, true, 1],
     ['cubic mile', 'mi3', ['mi^3'], 'volume', false, true, 4168181825.44058],
@@ -395,7 +395,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       'volume',
       false,
       true,
-      7.58660370370369e-8
+      4.39039566186557e-11
     ],
     ['cubic yard', 'yd3', ['yd^3'], 'volume', false, true, 0.764554857984],
     ['cup', 'cup', null, 'volume', false, true, 0.0002365882365],
@@ -412,7 +412,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       0.555555555555556
     ],
     ['dyne', 'dyn', ['dy'], 'force', false, true, 0.00001],
-    ['electronvolt', 'eV', ['ev'], 'energy', false, true, 1.60217656514141],
+    ['electronvolt', 'eV', ['ev'], 'energy', false, true, 1.602176487e-19],
     ['ell', 'ell', null, 'length', false, true, 1.143],
     ['erg', 'erg', ['e'], 'energy', false, true, 1e-7],
     ['farad', 'F', null, 'electric_capacitance', true, false, 1],
@@ -421,7 +421,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
     ['foot-pound', 'flb', null, 'energy', false, true, 1.3558179483314],
     ['gal', 'Gal', null, 'acceleration', false, false, 0.01],
     ['gallon', 'gal', null, 'volume', false, true, 0.003785411784],
-    ['gauss', 'G', ['ga'], 'magnetic_flux_density', false, true, 1],
+    ['gauss', 'G', ['ga'], 'magnetic_flux_density', false, true, 1e-4],
     ['grain', 'grain', null, 'mass', false, true, 0.0000647989],
     ['gram', 'g', null, 'mass', false, true, 0.001],
     ['gray', 'Gy', null, 'absorbed_dose', true, false, 1],
@@ -496,7 +496,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
     ['litre', 'L', ['l', 'lt'], 'volume', false, true, 0.001],
     ['lumen', 'lm', null, 'luminous_flux', true, false, 1],
     ['lux', 'lx', null, 'illuminance', true, false, 1],
-    ['maxwell', 'Mx', null, 'magnetic_flux', false, false, 1e-18],
+    ['maxwell', 'Mx', null, 'magnetic_flux', false, false, 1e-8],
     ['measurement ton', 'MTON', null, 'volume', false, true, 1.13267386368],
     [
       'meter per hour',
@@ -555,7 +555,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
     ['pascal', 'Pa', null, 'pressure', true, false, 1],
     ['pascal second', 'Pa?s', null, 'dynamic_viscosity', true, false, 1],
     ['pferdestärke', 'PS', null, 'power', false, true, 735.49875],
-    ['phot', 'ph', null, 'illuminance', false, false, 0.0001],
+    ['phot', 'ph', null, 'illuminance', false, false, 1e4],
     [
       'pica (1/6 inch)',
       'pica',
@@ -563,7 +563,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       'length',
       false,
       true,
-      0.00035277777777778
+      0.00423333333333333
     ],
     [
       'pica (1/72 inch)',
@@ -572,7 +572,7 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       'length',
       false,
       true,
-      0.00423333333333333
+      0.000352777777777778
     ],
     ['poise', 'P', null, 'dynamic_viscosity', false, false, 0.1],
     ['pond', 'pond', null, 'force', false, true, 0.00980665],
@@ -616,12 +616,12 @@ regFunc('CONVERT', (...args: EvalResult[]) => {
       'area',
       false,
       true,
-      0.00001792111111111
+      1.24452160493827e-7
     ],
     ['square yard', 'yd2', ['yd^2'], 'area', false, true, 0.83612736],
     ['statute mile', 'mi', null, 'length', false, true, 1609.344],
     ['steradian', 'sr', null, 'solid_angle', true, false, 1],
-    ['stilb', 'sb', null, 'luminance', false, false, 0.0001],
+    ['stilb', 'sb', null, 'luminance', false, false, 1e4],
     ['stokes', 'St', null, 'kinematic_viscosity', false, false, 0.0001],
     ['stone', 'stone', null, 'mass', false, true, 6.35029318],
     ['tablespoon', 'tbs', null, 'volume', false, true, 0.0000147868],
