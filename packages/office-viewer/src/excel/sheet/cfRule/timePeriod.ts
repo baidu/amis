@@ -47,7 +47,8 @@ function isThisMonth(date: Date) {
 function isLastMonth(date: Date) {
   const now = new Date();
   const lastMonth = new Date(now);
-  lastMonth.setMonth(now.getMonth() - 1);
+  // 日期设为 1 号，避免 31 号时溢出到其它月份
+  lastMonth.setMonth(now.getMonth() - 1, 1);
   return (
     date.getFullYear() === lastMonth.getFullYear() &&
     date.getMonth() === lastMonth.getMonth()
@@ -57,7 +58,7 @@ function isLastMonth(date: Date) {
 function isNextMonth(date: Date) {
   const now = new Date();
   const nextMonth = new Date(now);
-  nextMonth.setMonth(now.getMonth() + 1);
+  nextMonth.setMonth(now.getMonth() + 1, 1);
   return (
     date.getFullYear() === nextMonth.getFullYear() &&
     date.getMonth() === nextMonth.getMonth()
